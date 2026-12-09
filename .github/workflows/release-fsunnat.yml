@@ -38,7 +38,7 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           echo "VERSION=$version" >> "$GITHUB_ENV"
-          echo "ZIP=.release/AeroSpace-v$version.zip" >> "$GITHUB_ENV"
+          echo "RELEASE_ZIP=.release/AeroSpace-v$version.zip" >> "$GITHUB_ENV"
 
       - run: ./.github/gh-actions-runner-xcode-select.sh
       - run: brew install bash fish
@@ -97,7 +97,7 @@ jobs:
 
           Based on upstream $(git describe --tags --abbrev=0 --exclude '*-fsunnat.*' "$GITHUB_SHA" 2>/dev/null || echo main), commit \`${GITHUB_SHA:0:8}\`.
           EOF
-          gh release create "$GITHUB_REF_NAME" "$ZIP" \
+          gh release create "$GITHUB_REF_NAME" "$RELEASE_ZIP" \
             --repo "$GITHUB_REPOSITORY" \
             --title "AeroSpace $VERSION" \
             --notes-file "$RUNNER_TEMP/notes.md"
@@ -106,7 +106,7 @@ jobs:
         env:
           TAP_DEPLOY_KEY: ${{ secrets.TAP_DEPLOY_KEY }}
         run: |
-          sha=$(shasum -a 256 "$ZIP" | awk '{print $1}')
+          sha=$(shasum -a 256 "$RELEASE_ZIP" | awk '{print $1}')
           key="$RUNNER_TEMP/tap_key"
           printf '%s\n' "$TAP_DEPLOY_KEY" > "$key" && chmod 600 "$key"
           export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
