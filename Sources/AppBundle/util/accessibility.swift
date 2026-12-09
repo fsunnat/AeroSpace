@@ -222,6 +222,12 @@ enum Ax {
         getter: { $0 as? Bool },
         setter: { $0 as CFTypeRef },
     )
+    /// Application attribute. Unlike NSRunningApplication.unhide(), it works for other apps on recent macOS
+    static let hiddenAttr = WritableAttrImpl<Bool>(
+        key: kAXHiddenAttribute,
+        getter: { $0 as? Bool },
+        setter: { $0 as CFTypeRef },
+    )
     static let minimizedAttr = WritableAttrImpl<Bool>(
         key: kAXMinimizedAttribute,
         getter: { $0 as? Bool },

@@ -1,7 +1,7 @@
 import AppKit
 import Common
 
-/// PIDs of apps that AeroSpace itself hid (`NSRunningApplication.hide()`) because all their windows are on invisible
+/// PIDs of apps that AeroSpace itself hid (AX `kAXHiddenAttribute`, same as cmd-h) because all their windows are on invisible
 /// workspaces. Windows that are only moved into the corner are still "visible" for macOS, so apps keep rendering them
 /// and WindowServer keeps compositing them. A hidden app gets `occlusionState = hidden` and stops drawing.
 ///
@@ -54,13 +54,18 @@ func appsToHideOnInvisibleWorkspaces() -> Set<pid_t> {
 }
 
 /// Step 1, before visible workspaces are laid out: unhide apps that got a window on a visible workspace
+///
+/// Hiding and unhiding go through AX: NSRunningApplication.unhide() of another app is a silent no-op on recent macOS.
+/// AX calls are asynchronous, so `isHidden` isn't checked here: our own hiding may still be in flight
 @MainActor
-func unhideAppsHiddenByAeroSpace(except stillHidden: Set<pid_t>) {
+func unhideAppsHiddenByAeroSpace(except stillHidden: Set<pid_t>, forTermination: Bool = false) {
     for pid in appsHiddenByAeroSpace where !stillHidden.contains(pid) {
         appsHiddenByAeroSpace.remove(pid)
         guard let app = MacApp.allAppsMap[pid], !app.nsApp.isTerminated else { continue }
-        if app.nsApp.isHidden {
-            app.nsApp.unhide()
+        if forTermination {
+            app.setAxHiddenForTermination(false)
+        } else {
+            app.setAxHidden(false)
         }
     }
 }
@@ -72,16 +77,20 @@ func hideAppsOnInvisibleWorkspaces(_ toHide: Set<pid_t>) {
         guard let app = MacApp.allAppsMap[pid] else { continue }
         // Hidden by the user (cmd-h): not ours, don't take ownership, otherwise we would unhide it later
         if app.nsApp.isHidden { continue }
-        // Insert before hide() because didHideApplicationNotification must already see the app as ours
+        // Insert before hiding because didHideApplicationNotification must already see the app as ours
         appsHiddenByAeroSpace.insert(pid)
-        if !app.nsApp.hide() {
-            appsHiddenByAeroSpace.remove(pid)
-        }
+        app.setAxHidden(true)
     }
 }
 
-/// On AeroSpace quit/disable: give everything back
+/// On AeroSpace disable: give everything back
 @MainActor
 func unhideAllAppsHiddenByAeroSpace() {
     unhideAppsHiddenByAeroSpace(except: [])
+}
+
+/// On AeroSpace quit: give everything back and wait for it, the process is about to exit
+@MainActor
+func unhideAllAppsHiddenByAeroSpaceForTermination() {
+    unhideAppsHiddenByAeroSpace(except: [], forTermination: true)
 }

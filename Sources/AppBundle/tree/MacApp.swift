@@ -193,6 +193,22 @@ final class MacApp: AbstractApp {
         }
     }
 
+    /// See hide-apps-on-invisible-workspaces
+    func setAxHidden(_ hidden: Bool) {
+        thread?.runInLoopAsync(job: RunLoopJob(.nonCancellable)) { [axApp] _ in
+            axApp.threadGuarded.set(Ax.hiddenAttr, hidden)
+        }
+    }
+
+    func setAxHiddenForTermination(_ hidden: Bool) {
+        let semaphore = DispatchSemaphore(value: 0)
+        let job = thread?.runInLoopAsync(job: RunLoopJob(.nonCancellable)) { [axApp] _ in
+            axApp.threadGuarded.set(Ax.hiddenAttr, hidden)
+            semaphore.signal()
+        }
+        if let job, !job.isCancelled { semaphore.wait() }
+    }
+
     func getAxWindowsCount(_ cm: CancellationMode) async throws -> Int? {
         try await thread?.runInLoop(cm) { [axApp] job in
             axApp.threadGuarded.getIndividual(Ax.windowsAttr).valueOrNil?.count

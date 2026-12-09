@@ -19,6 +19,8 @@ var experimentalNativeTabs: Bool { unsafe _experimentalNativeTabs == true }
             interceptTermination(SIGINT)
             interceptTermination(SIGKILL)
         }
+        // `kill <pid>` must give back apps hidden by hide-apps-on-invisible-workspaces too
+        interceptTermination(SIGTERM)
 
         await bootstrapConfig_nonCancellable()
         _ = await reloadConfig_nonCancellable()
