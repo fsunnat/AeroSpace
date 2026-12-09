@@ -45,6 +45,8 @@ struct Config: Withable {
     var startAtLogin: Bool = false
     var autoReloadConfig: Bool = false
     var automaticallyUnhideMacosHiddenApps: Bool = false
+    var hideAppsOnInvisibleWorkspaces: Bool = false
+    var hideAppsOnInvisibleWorkspacesExclude: Set<String> = []
     var accordionPadding: Int = 30
     var enableNormalizationOppositeOrientationForNestedContainers: Bool = true
     var persistentWorkspaces: OrderedSet<String> = []

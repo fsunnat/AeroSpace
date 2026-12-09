@@ -32,6 +32,7 @@ struct EnableCommand: Command {
             }
             await activateMode_nonCancellable(mainModeId)
         } else {
+            unhideAllAppsHiddenByAeroSpace()
             await activateMode_nonCancellable(nil)
         }
         return .succ

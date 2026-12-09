@@ -180,6 +180,23 @@ struct ConfigTest {
         assertEquals(result.config.persistentWorkspaces.sorted(), ["1", "2", "3", "4"])
     }
 
+    @Test func testHideAppsOnInvisibleWorkspaces() {
+        let defaults = parseConfig("")
+        assertEquals(defaults.errors, [])
+        assertEquals(defaults.config.hideAppsOnInvisibleWorkspaces, false)
+        assertEquals(defaults.config.hideAppsOnInvisibleWorkspacesExclude, [])
+
+        let result = parseConfig(
+            """
+            hide-apps-on-invisible-workspaces = true
+            hide-apps-on-invisible-workspaces-exclude = ['com.apple.Safari', 'com.google.Chrome']
+            """,
+        )
+        assertEquals(result.errors, [])
+        assertEquals(result.config.hideAppsOnInvisibleWorkspaces, true)
+        assertEquals(result.config.hideAppsOnInvisibleWorkspacesExclude, ["com.apple.Safari", "com.google.Chrome"])
+    }
+
     @Test func testUnknownTopLevelKeyParseError() {
         let result = parseConfig(
             """

@@ -28,7 +28,8 @@ import Common
         let isMacosFullscreen = state == .nativeFullscreen
         let isMacosMinimized = state == .nativeMinimized
         let isMacosWindowOfHiddenApp = !isMacosFullscreen && !isMacosMinimized &&
-            !config.automaticallyUnhideMacosHiddenApps && window.macAppUnsafe.nsApp.isHidden
+            !config.automaticallyUnhideMacosHiddenApps && window.macAppUnsafe.nsApp.isHidden &&
+            !isAppHiddenByAeroSpace(window.macAppUnsafe.pid) // Its windows must stay on their workspaces
         switch window.layoutReason {
             case .standard:
                 guard let parent = window.windowParentCases else { continue }

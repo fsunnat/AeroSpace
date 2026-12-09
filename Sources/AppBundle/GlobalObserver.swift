@@ -9,7 +9,20 @@ enum GlobalObserver {
             return
         }
         let notifName = notification.name.rawValue
+        let pid = (notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.processIdentifier
         Task.startUnstructured { @MainActor in
+            // Unhidden from outside (cmd-tab, Dock) or quit: it's no longer AeroSpace's business to unhide it
+            if let pid {
+                switch notifName {
+                    case NSWorkspace.didTerminateApplicationNotification.rawValue:
+                        forgetAppHiddenByAeroSpace(pid)
+                    // The notification may be a late echo of our own unhide() that was followed by our own hide().
+                    // Only forget the app if it's really visible now
+                    case NSWorkspace.didUnhideApplicationNotification.rawValue where MacApp.allAppsMap[pid]?.nsApp.isHidden != true:
+                        forgetAppHiddenByAeroSpace(pid)
+                    default: break
+                }
+            }
             if !TrayMenuModel.shared.isEnabled { return }
             if notifName == NSWorkspace.didActivateApplicationNotification.rawValue {
                 scheduleCancellableCompleteRefreshSession(.globalObserver(notifName), optimisticallyPreLayoutWorkspaces: true)
@@ -25,17 +38,19 @@ enum GlobalObserver {
             guard let token: RunSessionGuard = .isServerEnabled else { return }
             try await runLightSession(.globalObserver(notifName), token) {
                 if config.automaticallyUnhideMacosHiddenApps {
+                    let hiddenByUser = MacApp.allAppsMap.values.filter { $0.nsApp.isHidden && !isAppHiddenByAeroSpace($0.pid) }
                     if let w = prevFocus?.windowOrNil,
                        w.macAppUnsafe.nsApp.isHidden,
+                       !isAppHiddenByAeroSpace(w.macAppUnsafe.pid),
                        // "Hide others" (cmd-alt-h) -> don't force focus
                        // "Hide app" (cmd-h) -> force focus
-                       MacApp.allAppsMap.values.count(where: { $0.nsApp.isHidden }) == 1
+                       hiddenByUser.count == 1
                     {
                         // Force focus
                         _ = w.focusWindow()
                         w.nativeFocus()
                     }
-                    for app in MacApp.allAppsMap.values {
+                    for app in hiddenByUser {
                         app.nsApp.unhide()
                     }
                 }

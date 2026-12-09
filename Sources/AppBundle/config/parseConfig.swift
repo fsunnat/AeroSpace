@@ -146,6 +146,8 @@ private let configParser: [String: any ParserProtocol<Config>] = [
     "start-at-login": Parser(\.startAtLogin, parseBool),
     "auto-reload-config": Parser(\.autoReloadConfig, parseBool),
     "automatically-unhide-macos-hidden-apps": Parser(\.automaticallyUnhideMacosHiddenApps, parseBool),
+    "hide-apps-on-invisible-workspaces": Parser(\.hideAppsOnInvisibleWorkspaces, parseBool),
+    "hide-apps-on-invisible-workspaces-exclude": Parser(\.hideAppsOnInvisibleWorkspacesExclude, { parseArrayOfStrings($0, $1).map { $0.toSet() } }),
     "accordion-padding": Parser(\.accordionPadding, parseInt),
     persistentWorkspacesKey: Parser(\.persistentWorkspaces, parsePersistentWorkspaces),
     "exec-on-workspace-change": Parser(\.execOnWorkspaceChange, parseArrayOfStrings),

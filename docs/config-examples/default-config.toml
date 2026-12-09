@@ -46,6 +46,16 @@ on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 # Also see: https://nikitabobko.github.io/AeroSpace/goodies#disable-hide-app
 automatically-unhide-macos-hidden-apps = false
 
+# Hide (like cmd-h) apps whose windows are all on invisible workspaces, and unhide them when
+# one of their workspaces becomes visible. Windows that are only moved into the screen corner
+# are still rendered by apps and composited by WindowServer; hidden apps stop drawing.
+# Apps with windows on several workspaces are hidden only when none of them is visible.
+# Fallback value (if you omit the key): hide-apps-on-invisible-workspaces = false
+hide-apps-on-invisible-workspaces = false
+# Bundle ids of apps that must never be hidden by 'hide-apps-on-invisible-workspaces'
+# Fallback value (if you omit the key): hide-apps-on-invisible-workspaces-exclude = []
+hide-apps-on-invisible-workspaces-exclude = []
+
 # List of workspaces that should stay alive even when they contain no windows,
 # even when they are invisible.
 # This config option is only available since 'config-version = 2'
